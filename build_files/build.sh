@@ -31,7 +31,7 @@ dnf5 install -y \
     qt6-qtwebsockets \
     qt6-qtwebchannel \
     qt6-qtwebengine \
-    'pkgconfig(mpv)'
+    mpv-libs
 
 sed -i 's/^enabled=1/enabled=0/' /etc/yum.repos.d/vscode.repo
 
