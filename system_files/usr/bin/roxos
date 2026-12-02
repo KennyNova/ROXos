@@ -1,0 +1,52 @@
+#!/usr/bin/bash
+# roxos: helper for everyday ROXos tasks
+set -euo pipefail
+
+FLATPAK_LIST=/usr/share/roxos/flatpaks.list
+UI_FONT="Inter,10,-1,5,400,0,0,0,0,0,0,0,0,0,0,1"
+MONO_FONT="JetBrains Mono,10,-1,5,400,0,0,0,0,0,0,0,0,0,0,1"
+
+usage() {
+    cat <<'EOF'
+roxos <command>
+
+  theme      Apply the ROXos look: colors, fonts, top bar and dock (resets your panels)
+  apps       Install the recommended Flatpak apps
+  update     Download the latest ROXos (takes effect on next reboot)
+  rollback   Go back to the previous version on next reboot
+  status     Show the running and staged versions
+EOF
+}
+
+apply_theme() {
+    plasma-apply-lookandfeel --apply org.roxos.desktop --resetLayout
+    plasma-apply-colorscheme ROXos
+
+    kwriteconfig6 --file kdeglobals --group General --key font "$UI_FONT"
+    kwriteconfig6 --file kdeglobals --group General --key menuFont "$UI_FONT"
+    kwriteconfig6 --file kdeglobals --group General --key fixed "$MONO_FONT"
+
+    # macOS-style window buttons: close, minimize, maximize on the left
+    kwriteconfig6 --file kwinrc --group org.kde.kdecoration2 --key ButtonsOnLeft XIA
+    kwriteconfig6 --file kwinrc --group org.kde.kdecoration2 --key ButtonsOnRight ""
+    dbus-send --session --dest=org.kde.KWin --type=method_call /KWin org.kde.KWin.reconfigure
+
+    echo "ROXos theme applied. Log out and back in for fonts to update everywhere."
+}
+
+install_apps() {
+    mapfile -t apps < <(grep -Ev '^[[:space:]]*(#|$)' "$FLATPAK_LIST")
+    flatpak install --or-update --noninteractive flathub "${apps[@]}"
+}
+
+case "${1:-help}" in
+    theme) apply_theme ;;
+    apps) install_apps ;;
+    update)
+        if command -v ujust >/dev/null; then ujust update; else sudo bootc upgrade; fi
+        ;;
+    rollback) sudo bootc rollback && echo "Reboot to use the previous version." ;;
+    status) sudo bootc status ;;
+    help|-h|--help) usage ;;
+    *) usage; exit 1 ;;
+esac

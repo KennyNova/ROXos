@@ -1,0 +1,18 @@
+{
+    "KPackageStructure": "Plasma/LookAndFeel",
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "KennyNova"
+            }
+        ],
+        "Category": "",
+        "Description": "ROXos: true-black OLED theme with a slim top bar and a centered dock",
+        "Id": "org.roxos.desktop",
+        "License": "GPL-2.0+",
+        "Name": "ROXos",
+        "Version": "1.0",
+        "Website": "https://github.com/KennyNova/ROXos"
+    },
+    "X-Plasma-APIVersion": "2"
+}
