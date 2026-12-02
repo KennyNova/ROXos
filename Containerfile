@@ -9,8 +9,9 @@ COPY system_files /system_files
 
 # Wallpaper Engine plugin for Plasma, compiled against the same base so library versions match.
 # Bazzite excludes Fedora's mesa packages; this throwaway stage needs mesa-libGLU-devel, so excludes are off here.
+# Bazzite's ffmpeg comes from negativo17's multimedia repo, so its -devel packages must too.
 FROM ${BASE_IMAGE} AS wallpaper-engine
-RUN dnf5 install -y --setopt=disable_excludes='*' \
+RUN dnf5 install -y --setopt=disable_excludes='*' --enable-repo='fedora-multimedia*' \
         git cmake ninja-build gcc-c++ extra-cmake-modules \
         vulkan-headers vulkan-loader-devel mpv-devel lz4-devel \
         plasma-workspace-devel kf6-plasma-devel kf6-kpackage-devel \

@@ -18,7 +18,8 @@ gpgcheck=1
 gpgkey=https://packages.microsoft.com/keys/microsoft.asc
 EOF
 
-dnf5 install -y \
+# fedora-multimedia: Bazzite's codec repo, so mpv-libs matches its ffmpeg
+dnf5 install -y --enable-repo='fedora-multimedia*' \
     code \
     gh \
     nodejs \
